@@ -28,6 +28,14 @@
       height: calc(100dvh + 8px);
       border: none;
     }
+    /* 모바일 전용 (화면 너비 768px 이하) */
+    @media (max-width: 768px) {
+    iframe {
+    top: -4px; /* 모바일에서 확인한 실제 배너 높이 */
+    height: calc(100vh + 4px);
+    height: calc(100dvh + 4px);
+  }
+}
   </style>
 </head>
 <body>
