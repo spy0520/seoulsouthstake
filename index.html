@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027년 서울 남 스테이크 일정 대시보드</title>
+<style>
+:root{--ink:#1b2430;--muted:#4f5d6b;--line:#d5dce4;--bg:#f4f6f9;--card:#fff;--accent:#1f3a5f;--focus:#0a58ca;
+--c1:#1f6feb;--c2:#0f7f81;--c3:#7c5cbf;--c4:#b8500a;--c5:#5b6b7b;
+--c6:#2e7d32;--t1:#e5eeff;--t2:#dff3f3;--t3:#efe9fb;--t4:#fdece0;--t5:#eaeef2;--t6:#e3f4e4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-size:14px;line-height:1.45}
+main{max-width:1400px;margin:0 auto;padding:16px;display:grid;gap:14px}
+[data-artifact-component]:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+header.card{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 14px;padding:8px 14px;border-left:6px solid var(--accent)}
+h1{margin:0;font-size:18px;line-height:1.3;color:var(--accent)}
+h2{margin:0 0 10px;font-size:15px}
+.sub{color:var(--muted);margin:0;font-size:12px}
+.meta{margin:4px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.mb{display:inline-block;padding:2px 10px;border-radius:12px;border:1px solid #9db9ee;background:var(--t1);color:#0b3d91;font-size:12px;font-weight:600}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.filters label{display:grid;gap:3px;font-size:12px;color:var(--muted);font-weight:600}
+/* PC에서는 모바일용 월 풀다운 메뉴를 숨김 */
+.m-sel-wrap{display:none!important}
+select,input[type=search]{min-height:30px;padding:2px 8px;border:1px solid #8493a3;border-radius:6px;font:inherit;color:var(--ink);background:#fff;min-width:130px}
+.btn,.vbtn,.mbtn{min-height:30px;padding:2px 12px;border:1px solid #8493a3;border-radius:6px;background:#fff;font:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;white-space:nowrap}
+.btn:hover,.vbtn:hover,.mbtn:hover{background:#eef2f6}
+.vbtn[aria-pressed=true],.mbtn[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.mbtn{min-width:36px;padding:2px 8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kpi .l{font-size:12px;color:var(--muted);font-weight:600}
+.kpi .v{font-size:28px;font-weight:700;color:var(--accent);line-height:1.2}
+.kpi .v.sm{font-size:18px;line-height:1.35;padding-top:4px}
+.kpi .n{font-size:12px;color:var(--muted)}
+.mid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,3fr) minmax(0,3fr);gap:14px}
+@media (max-width:1100px){.mid{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}.mid>.card:nth-child(3){grid-column:1/-1}}
+@media (max-width:820px){.mid{grid-template-columns:1fr}}
+.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end}
+.mcol{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;padding:4px 0;background:none;border:2px solid transparent;border-radius:8px;cursor:pointer;font:inherit;color:var(--ink);min-width:0}
+.mcol:hover{background:#eef2f6}
+.mcol[aria-pressed=true]{border-color:var(--accent);background:#eaf0f8}
+.stack{width:80%;max-width:44px;flex:1 1 auto;min-height:160px;display:flex;flex-direction:column-reverse;justify-content:flex-start}
+.mid>.card:first-child{display:flex;flex-direction:column}
+.mid>.card:first-child .months{flex:1 1 auto;align-items:stretch}
+.seg{width:100%;min-height:14px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;line-height:1;overflow:hidden;border-top:1px solid #fff}
+.sb1{background:#b9d0fa;color:#0b3d91}.sb2{background:#b5e0e1;color:#095a5c}.sb3{background:#d6c9f0;color:#4b2f8c}
+.sb4{background:#f6cfb2;color:#8a3b05}.sb5{background:#cfd7df;color:#3a4651}.sb6{background:#c2e2c4;color:#14532d}
+.cnt{font-weight:700;font-size:12px}
+.mlab{font-size:12px;color:var(--muted)}
+.types{display:grid;gap:6px}
+.trow{display:grid;grid-template-columns:104px minmax(0,1fr) 28px;gap:8px;align-items:center;padding:5px 8px;border:2px solid transparent;border-radius:8px;background:none;font:inherit;color:var(--ink);cursor:pointer;text-align:left;width:100%}
+.trow:hover{background:#eef2f6}
+.trow[aria-pressed=true]{border-color:var(--accent);background:#eaf0f8}
+.wrow{grid-template-columns:76px minmax(0,1fr) 28px}
+.wrow .wl{font-weight:600;font-size:13px;white-space:nowrap}
+.wfill{background:#4f76a6}
+.track{height:14px;background:#e6ebf0;border-radius:7px;overflow:hidden}
+.fill{height:100%;border-radius:7px}
+.trow .num{text-align:right;font-weight:700}
+.hint{font-size:12px;color:var(--muted);margin:8px 0 0}
+.tablewrap{max-height:62vh;overflow:auto;border:1px solid var(--line);border-radius:8px}
+#tw{max-height:none;overflow-y:visible}
+table{border-collapse:collapse;width:100%;min-width:720px}
+th{position:sticky;top:0;background:var(--accent);color:#fff;text-align:left;padding:8px 10px;font-size:12px;z-index:1}
+td{padding:7px 10px;border-top:1px solid var(--line);vertical-align:top}
+tr.mrow td{background:#e9eef5;font-weight:700;color:var(--accent);border-top:2px solid #b7c4d4}
+td.d{white-space:nowrap;font-variant-numeric:tabular-nums}
+td.t{white-space:nowrap;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid transparent}
+.b1{background:var(--t1);color:#0b3d91;border-color:#9db9ee}
+.b2{background:var(--t2);color:#095a5c;border-color:#8fcfd0}
+.b3{background:var(--t3);color:#4b2f8c;border-color:#c0aee8}
+.b4{background:var(--t4);color:#8a3b05;border-color:#efb78f}
+.b5{background:var(--t5);color:#3a4651;border-color:#b5c0cb}
+.b6{background:var(--t6);color:#14532d;border-color:#9fd3a3}
+tr.r1 td{background:var(--t1)}tr.r2 td{background:var(--t2)}tr.r4 td{background:var(--t4)}tr.r6 td{background:var(--t6)}
+tr.r1 td:first-child{border-left:6px solid var(--c1)}tr.r2 td:first-child{border-left:6px solid var(--c2)}tr.r4 td:first-child{border-left:6px solid var(--c4)}tr.r6 td:first-child{border-left:6px solid var(--c6)}
+.wtable{min-width:980px}
+.wtable th{padding:5px 8px}
+.wtable th.m{text-align:center;padding:5px 4px}
+.wtable td{padding:3px 4px;vertical-align:middle;border-left:1px solid var(--line)}
+.wtable td.wn{border-left:0;padding:3px 8px;white-space:nowrap}
+.wbtn{min-height:26px;padding:1px 10px;border:2px solid #8493a3;border-radius:6px;background:#fff;font:inherit;font-weight:700;color:var(--ink);cursor:pointer}
+.wbtn:hover{background:#eef2f6}
+.wbtn[aria-pressed=true]{border-color:var(--accent);background:#eaf0f8}
+.wcell{display:flex;flex-direction:column;gap:2px;align-items:stretch;justify-content:center}
+.chip{display:block;padding:0 4px;border-radius:6px;font-size:12px;font-weight:600;text-align:center;white-space:nowrap;border:1px solid transparent}
+.spk{display:block;font-size:11px;font-weight:500;line-height:1.25;color:var(--muted);text-align:center;margin-top:2px;word-break:keep-all}
+.hgrid{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,3fr);gap:14px;margin-top:12px;align-items:stretch}
+.hgrid .tablewrap{max-height:none;height:100%}
+.hgrid .tablewrap table{height:100%}
+@media (max-width:900px){.hgrid{grid-template-columns:1fr}}
+.chk{flex-direction:row!important;align-items:center;gap:6px!important;min-height:34px;color:var(--ink)!important}
+.chk input{width:18px;height:18px}
+.stable{min-width:0}
+.stable td{padding:5px 8px}
+.stable td.n{text-align:right;font-variant-numeric:tabular-nums}
+.stable th.n{text-align:right}
+.obtn{min-height:28px;padding:2px 10px;border:2px solid #8493a3;border-radius:6px;background:#fff;font:inherit;font-weight:700;color:var(--ink);cursor:pointer}
+.obtn:hover{background:#eef2f6}
+.obtn[aria-pressed=true]{border-color:var(--accent);background:#eaf0f8}
+.htable{min-width:820px}
+.htable td{vertical-align:top;border-left:1px solid var(--line);padding:3px 6px}
+.htable td.dn{border-left:0;white-space:nowrap;font-weight:700}
+.htable td.mo{border-left:0;border-right:1px solid var(--line);white-space:nowrap;font-weight:700;font-size:15px;text-align:center;vertical-align:top;width:56px;color:var(--accent);background:#f3f6fa}
+.htable tr.ms td{border-top:2px solid #8493a3}
+.hc{display:block;margin:2px 0;padding:1px 8px;border-radius:8px;font-size:12px;line-height:1.3;white-space:nowrap}
+.hc .l1{display:block;font-weight:700}
+.hc .l2{display:block;font-size:11.5px;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:.2px}
+.hc{color:var(--ink);border:1px solid #8493a3}
+.hc.sp{font-weight:700;border-width:2px;border-style:solid}
+.hc.su{font-weight:500;border-width:1px;border-style:dashed;color:#4b5663}
+.hc.sp .l1{font-weight:700}
+.htable td.wc{background:var(--t6);box-shadow:inset 0 0 0 2px #9fd3a3}
+.wtag{display:block;margin:0 0 1px;line-height:1.2;font-size:12px;font-weight:700;color:#14532d}
+.hc.allhc{background:#14532d;border:2px solid #14532d;color:#fff;font-weight:700;text-align:center;white-space:normal}
+.htable tr.sup td{background:#f6f8fb;border-top:1px dashed #9aa5b1}
+.htable tr.sup td.mo{background:#f3f6fa}
+.tag2{display:inline;margin-left:6px;font-size:11px;font-weight:500;color:#4b5663}
+.lgwc{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:4px;border-radius:3px;background:var(--t6);border:2px solid #9fd3a3}
+.obtn[aria-pressed=true]{box-shadow:0 0 0 3px var(--accent)}
+.who{padding-left:6px;border-left:5px solid #cfd6de}
+.lg{display:flex;flex-wrap:wrap;gap:6px 8px;margin:8px 0 0;font-size:12px}
+.lg span{padding:1px 9px;border-radius:10px;border:2px solid;font-weight:700;color:var(--ink)}
+.who .nm{display:block;font-weight:600}
+.who .ph{display:block;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.dim{color:var(--muted);font-size:12px}
+.tag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:8px;font-size:11px;font-weight:600;background:var(--t4);color:#8a3b05;border:1px solid #efb78f}
+.wsum{white-space:nowrap;font-size:12px;color:var(--muted)}
+tr.sel td{outline:0;box-shadow:inset 0 2px 0 var(--accent),inset 0 -2px 0 var(--accent)}
+.st{font-size:12px;color:var(--muted)}
+.st.warn{color:#8a3b05;font-weight:600}
+.empty{padding:24px;text-align:center;color:var(--muted)}
+.msg{padding:18px;border:1px dashed #8493a3;border-radius:8px;color:var(--muted);background:#fff}
+header.card>.hright{flex:1 1 auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:0}
+.hright .filters{gap:8px;align-items:center}
+.hright .filters label{display:flex;align-items:center;gap:6px}
+.hright .filters select,.hright .filters input[type=search]{min-width:110px}
+.hright .filters{justify-content:flex-end}
+.vgrp{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:flex-end}
+.vrow{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:flex-end}
+.mbar{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
+.off{display:none!important}
+.xsub{margin:12px 0 6px;font-size:14px}
+.chiprow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px}
+.chiprow .cl{min-width:82px;font-size:12px;font-weight:700;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.cchip{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:2px 6px 2px 12px;border-radius:999px;border:2px solid #8493a3;background:#fff;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.cchip .n{min-width:24px;text-align:center;padding:0 6px;border-radius:10px;background:rgba(255,255,255,.8);font-weight:700;font-variant-numeric:tabular-nums}
+.cchip:hover{filter:brightness(.97)}
+.cchip[aria-pressed=true]{font-weight:700;box-shadow:0 0 0 3px var(--accent)}
+.cchip.pl{background:#fff;border-color:#8493a3}
+.cchip.pl .n{background:#eef2f6}
+.sb1{background:var(--t1);color:#0b3d91;border:1px solid #9db9ee}
+.sb2{background:var(--t2);color:#095a5c;border:1px solid #8fcfd0}
+.sb3{background:var(--t3);color:#4b2f8c;border:1px solid #c0aee8}
+.sb4{background:var(--t4);color:#8a3b05;border:1px solid #efb78f}
+.sb5{background:var(--t5);color:#3a4651;border:1px solid #b5c0cb}
+.sb6{background:var(--t6);color:#14532d;border:1px solid #9fd3a3}
+.stack{max-width:56px;min-height:130px}
+/* 막대·칩 색 통일: 일정 목록과 같은 옅은 유형 색(배경 연한 톤 + 같은 계열 글자·테두리) */
+.sb1{background:var(--t1);color:#0b3d91;border:1px solid #9db9ee}
+.sb2{background:var(--t2);color:#095a5c;border:1px solid #8fcfd0}
+.sb3{background:var(--t3);color:#4b2f8c;border:1px solid #c0aee8}
+.sb4{background:var(--t4);color:#8a3b05;border:1px solid #efb78f}
+.sb5{background:var(--t5);color:#3a4651;border:1px solid #b5c0cb}
+.sb6{background:var(--t6);color:#14532d;border:1px solid #9fd3a3}
+.cchip.b1{background:var(--t1);color:#0b3d91;border-color:#9db9ee}
+.cchip.b2{background:var(--t2);color:#095a5c;border-color:#8fcfd0}
+.cchip.b3{background:var(--t3);color:#4b2f8c;border-color:#c0aee8}
+.cchip.b4{background:var(--t4);color:#8a3b05;border-color:#efb78f}
+.cchip.b5{background:var(--t5);color:#3a4651;border-color:#b5c0cb}
+.cchip.b6{background:var(--t6);color:#14532d;border-color:#9fd3a3}
+.cchip.pl{background:#eaf0f8;color:#1f3a5f;border-color:#b7c4d4}
+.cchip::before{content:none}
+.cchip .n{background:rgba(255,255,255,.85);color:inherit}
+.cchip[aria-pressed=true]{font-weight:700;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--accent)}
+@media (forced-colors:active){.cchip{border:2px solid ButtonText}.cchip[aria-pressed=true]{border-color:Highlight;text-decoration:underline}}
+@media (forced-colors:active){.mbtn{border:1px solid ButtonText}.mbtn[aria-pressed=true]{border-color:Highlight;text-decoration:underline}.vbtn{border:2px solid ButtonText}.vbtn[aria-pressed=true]{border-color:Highlight;text-decoration:underline}}
+@media (forced-colors:active){.card,.kpi,.tablewrap,.badge,.track,.mcol,.trow{border:1px solid CanvasText}.seg,.fill{forced-color-adjust:none}}
+
+@media (max-width:1100px){main{grid-template-columns:minmax(0,1fr)}}
+/* ===== 휴대폰 최적화 (폭 640px 이하에서만 적용, PC 화면은 변경 없음) ===== */
+@media (max-width:640px){
+  html{-webkit-text-size-adjust:100%}
+  main{padding:10px;gap:10px;grid-template-columns:minmax(0,1fr)}
+  .card{padding:12px;min-width:0}
+  h1{font-size:18px}
+  h2{font-size:15px}
+  header.card{align-items:stretch;border-left-width:5px}
+  header.card>.hright{flex:1 1 100%;align-items:stretch;width:100%}
+  .hright .filters{justify-content:stretch}
+  .hright .filters label{display:grid;gap:3px}
+  .vrow{flex-direction:column;align-items:stretch;gap:8px}
+  .vgrp{order:-1;display:grid;grid-template-columns:1fr 1fr;gap:8px;justify-content:stretch}
+  .vbtn{min-height:42px;padding:4px 8px}
+  /* 모바일에서는 월별 버튼 바를 숨기고, 월 풀다운 메뉴를 표시 */
+  .mbar{display:none!important}
+  .m-sel-wrap{display:grid!important}
+  .filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
+  .filters label{min-width:0}
+  .filters label:has(input[type=search]),.filters>.btn{grid-column:1/-1}
+  select,input[type=search],.filters .btn{box-sizing:border-box;width:100%;min-width:0;height:44px;min-height:44px;padding:0 12px;font-size:16px;line-height:1.2;border:1px solid #8493a3;border-radius:8px;margin:0}
+  select{-webkit-appearance:none;appearance:none;padding-right:34px;background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%231b2430' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 12px center}
+  input[type=search]{-webkit-appearance:none;appearance:none}
+  .filters .btn{display:block}
+  .kpis{grid-template-columns:1fr 1fr;gap:8px}
+  .kpis .kpi:last-child:nth-child(odd){grid-column:1/-1}
+  .kpi{padding:10px 12px}
+  .kpi .v{font-size:24px}
+  .kpi .v.sm{font-size:16px}
+  .hint{font-size:11px}
+  .tablewrap{max-height:none;overflow:visible;border:0}
+  .tablewrap table{min-width:0}
+
+  /* 일정 목록 → 카드형 */
+  #tbl{min-width:0}
+  #tbl thead{display:none}
+  #tbl,#tbl tbody{display:block}
+  #tbl tr{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;padding:10px 12px;margin:0 0 6px;border:1px solid var(--line);border-radius:10px}
+  #tbl td{display:block;padding:0;border:0;background:transparent!important;border-left:0!important}
+  #tbl tr.mrow{display:block;margin:10px 0 6px;padding:8px 12px;background:#e9eef5;border:0;border-radius:8px}
+  #tbl tr.mrow td{font-size:15px}
+  #tbl tr.r1{background:var(--t1);border-left:6px solid var(--c1)}
+  #tbl tr.r2{background:var(--t2);border-left:6px solid var(--c2)}
+  #tbl tr.r4{background:var(--t4);border-left:6px solid var(--c4)}
+  #tbl tr.r6{background:var(--t6);border-left:6px solid var(--c6)}
+  #tbl tr:not(.mrow) td:nth-child(1){order:1;font-weight:700}
+  #tbl tr:not(.mrow) td:nth-child(2){order:2;color:var(--muted)}
+  #tbl tr:not(.mrow) td:nth-child(4){order:3;margin-left:auto}
+  #tbl tr:not(.mrow) td:nth-child(3){order:4;flex:1 0 100%;font-weight:600;font-size:15px;line-height:1.35}
+  #tbl tr:not(.mrow) td:nth-child(5){order:5;font-size:13px;color:var(--muted)}
+  #tbl tr:not(.mrow) td:nth-child(6){order:6;margin-left:auto}
+  #tbl td.empty{padding:20px 0}
+
+  /* 와드별 회장단 방문·와드 대회 → 와드별 카드 */
+  .wtable{min-width:0}
+  #wtbl thead{display:none}
+  #wtbl,#wtbl tbody{display:block}
+  #wtbl tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:10px 12px;margin:0 0 6px;border:1px solid var(--line);border-radius:10px}
+  #wtbl tr.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+  #wtbl td{display:none;border:0;padding:0}
+  #wtbl td.wn{display:block;order:0}
+  #wtbl td.wsum{display:block;order:0;margin-left:auto;font-size:12px}
+  #wtbl td[data-label]:not(.e){display:flex;order:1;flex:1 0 100%;align-items:center;gap:8px}
+  #wtbl td[data-label]:not(.e)::before{content:attr(data-label);min-width:34px;font-size:12px;font-weight:700;color:var(--muted)}
+  .wbtn{min-height:36px;padding:2px 14px}
+  .wcell{flex-direction:row;flex-wrap:wrap;gap:4px}
+  .chip{padding:1px 10px}
+
+  /* 고등평의원 말씀·방문 일정 */
+  .obtn{min-height:34px}
+  .stable td{padding:6px 6px}
+  .stable td.n{white-space:nowrap}
+  .htable{min-width:0}
+  .htable thead{display:none}
+  .htable,.htable tbody{display:block}
+  .htable tr{display:block;padding:8px 12px;margin:0 0 6px;border:1px solid var(--line);border-radius:10px;background:#fff}
+  .htable tr.sup{background:#f6f8fb;border-style:dashed}
+  .htable td{display:block;border:0!important;padding:2px 0;background:transparent!important;box-shadow:none!important;width:auto}
+  .htable td.mo{width:auto;text-align:left;font-size:15px;padding:0 0 4px;margin:0 0 4px;border-bottom:2px solid var(--line)!important}
+  .htable td.dn{font-size:15px}
+  .htable td.e{display:none}
+  .htable td.wc{background:var(--t6)!important;border-radius:6px;padding:3px 8px;margin:2px 0}
+  .htable td[data-label]:not(.e)::before{content:attr(data-label);display:block;font-size:11px;font-weight:700;color:var(--muted)}
+  .htable tr.sup:not(:has(td[data-label]:not(.e))):not(:has(td.mo)){display:none}
+  .htable td.empty{display:block;text-align:center}
+  .hc{white-space:normal}
+  .hgrid{gap:10px}
+}
+</style>
+</head>
+<body>
+<main>
+<header class="card" data-artifact-component="header" tabindex="0" aria-labelledby="ttl">
+  <div>
+    <h1 id="ttl">2027년 서울 남 스테이크 일정 대시보드</h1>
+    <p class="sub" id="subtitle">일정 데이터를 불러오는 중입니다.</p>
+    <p class="meta" id="meta" hidden><span class="mb" id="metaUpd"></span><span class="mb" id="metaRev"></span></p>
+  </div>
+  <div class="hright">
+    <div class="filters" data-v="visit list" role="group" aria-label="일정 필터" data-artifact-component="filters" tabindex="0">
+      <label class="m-sel-wrap">월<select id="fMonth"></select></label>
+      <label>와드 (회장단 방문·와드 대회)<select id="fWard"></select></label>
+      <label>행사명 검색<input type="search" id="fQ" placeholder="예: 안양, 평의회"></label>
+      <button type="button" class="btn" id="fReset">필터 초기화</button>
+    </div>
+    <div class="vrow" id="vrow">
+      <div class="vgrp" id="vnav" role="group" aria-label="보기 선택">
+        <button type="button" class="vbtn" data-view="all" aria-pressed="true">전체 보기</button>
+        <button type="button" class="vbtn" data-view="list" aria-pressed="false">일정 목록</button>
+        <button type="button" class="vbtn" data-view="visit" aria-pressed="false">회장단 방문</button>
+        <button type="button" class="vbtn" data-view="hc" aria-pressed="false">고등평의원 일정</button>
+      </div>
+    <div class="mbar" id="mbar" data-v="list" role="group" aria-label="월 선택"></div>
+    </div>
+  </div>
+</header>
+
+<section class="kpis" data-v="list" aria-label="핵심 지표" data-artifact-component="kpis" tabindex="0">
+  <div class="kpi"><div class="l">표시 중인 일정</div><div class="v" id="kTotal">-</div><div class="n" id="kTotalN"></div></div>
+  <div class="kpi"><div class="l">일자 확정</div><div class="v" id="kFixed">-</div><div class="n">날짜가 정해진 일정</div></div>
+  <div class="kpi"><div class="l">일자 미정</div><div class="v" id="kTbd">-</div><div class="n">추후 공지 예정</div></div>
+  <div class="kpi"><div class="l">본부 방송</div><div class="v" id="kBc">-</div><div class="n">본부 주관 방송·행사</div></div>
+  <div class="kpi"><div class="l">다음 일정 (오늘 기준)</div><div class="v sm" id="kNext">-</div><div class="n" id="kNextN"></div></div>
+</section>
+
+<section class="card" data-v="list" aria-labelledby="hL" data-artifact-component="table">
+  <h2 id="hL">일정 목록</h2>
+  <div class="tablewrap" id="tw" role="region" aria-label="일정 목록 표 (가로·세로 스크롤 가능)" tabindex="0">
+    <table id="tbl">
+      <caption class="sr" style="position:absolute;left:-9999px">월별로 묶은 스테이크 일정 목록</caption>
+      <thead><tr><th scope="col">날짜</th><th scope="col">시간</th><th scope="col">행사명</th><th scope="col">유형</th><th scope="col">장소</th><th scope="col">상태</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+  </div>
+  <div id="msgBox" class="msg" hidden></div>
+</section>
+
+<section class="card" data-v="visit" aria-labelledby="hW" data-artifact-component="ward-matrix">
+  <h2 id="hW">와드별 회장단 방문 · 와드 대회</h2>
+  <div class="tablewrap" role="region" aria-label="와드별 월간 방문·대회 표 (가로 스크롤 가능)" tabindex="0">
+    <table class="wtable" id="wtbl">
+      <caption style="position:absolute;left:-9999px">와드별로 월마다 회장단 방문과 와드 대회 날짜를 보여 주는 표</caption>
+      <thead id="wh"><tr><th scope="col">와드</th><th scope="col" class="m">1월</th><th scope="col" class="m">2월</th><th scope="col" class="m">3월</th><th scope="col" class="m">4월</th><th scope="col" class="m">5월</th><th scope="col" class="m">6월</th><th scope="col" class="m">7월</th><th scope="col" class="m">8월</th><th scope="col" class="m">9월</th><th scope="col" class="m">10월</th><th scope="col" class="m">11월</th><th scope="col" class="m">12월</th><th scope="col">연간</th></tr></thead>
+      <tbody id="wb"></tbody>
+    </table>
+  </div>
+  <p class="hint">칩은 일자와 구분(방문 또는 대회)을 표시하며 색은 유형과 같습니다. 와드 이름을 누르면 아래 일정 목록이 해당 와드로 필터됩니다. 검색 필터는 이 표에도 반영됩니다.</p>
+</section>
+
+<section class="card" data-v="hc" aria-labelledby="hH" data-artifact-component="hc-section">
+  <h2 id="hH">고등평의원 말씀 · 방문 일정</h2>
+  <div class="filters" id="hcFilters" role="group" aria-label="고등평의원 일정 필터" data-artifact-component="hc-filters" tabindex="0">
+    <label>조직<select id="hOrg"></select></label>
+    <label>와드<select id="hWard"></select></label>
+    <label>구분<select id="hRole"><option value="">말씀 + 지원 방문</option><option value="말씀">말씀만</option><option value="지원 방문">지원 방문만</option></select></label>
+    <label>조직·담당자 검색<input type="search" id="hQ" placeholder="예: 청녀, 서린"></label>
+    <button type="button" class="btn" id="hReset">초기화</button>
+  </div>
+  <div id="hMsg" class="msg" hidden></div>
+  <div class="hgrid" id="hWrap">
+    <div class="tablewrap" role="region" aria-label="조직별 말씀·지원 방문 횟수 표" tabindex="0" data-artifact-component="hc-summary">
+      <table class="stable">
+        <caption style="position:absolute;left:-9999px">조직별 담당 고등평의원과 말씀·지원 방문 횟수</caption>
+        <thead><tr><th scope="col">조직</th><th scope="col">담당</th><th scope="col" class="n">말씀</th><th scope="col" class="n">지원</th></tr></thead>
+        <tbody id="hsb"></tbody>
+      </table>
+    </div>
+    <div class="tablewrap" role="region" aria-label="방문일별 와드 말씀·방문 일정 표 (가로 스크롤 가능)" tabindex="0" data-artifact-component="hc-matrix">
+      <table class="htable">
+        <caption style="position:absolute;left:-9999px">방문일과 와드별 고등평의원 말씀 및 지원 방문 일정</caption>
+        <thead><tr id="hmh"><th scope="col">월</th><th scope="col">방문일</th></tr></thead>
+        <tbody id="hmb"></tbody>
+      </table>
+    </div>
+  </div>
+  <p class="hint">색은 담당(조직)별로 구분됩니다. 진한 색에 굵은 테두리의 칩은 해당 와드에서 말씀을 하는 조직, 색 없이 흰 바탕에 점선 테두리의 칩은 말씀 없이 담당 업무를 지원하는 방문입니다(연락처는 왼쪽 표의 담당자 이름 아래에서 확인할 수 있습니다). 조직 이름을 누르면 해당 조직의 연간 일정만 표시됩니다. <span class="lgwc" aria-hidden="true"></span>말씀은 날짜별 행에, 말씀 없이 방문만 하는 지원 방문은 날짜를 정하지 않고 각 월의 '지원 방문' 행에 모아 표시합니다. 연한 초록색 칸은 해당 와드의 와드대회가 있는 날(원본 '고등평의원 말씀 일정'에 '와드대회'로 기입한 날짜 기준)이며, 이 날에는 진한 초록색 '고등평의원 전원 방문' 표시와 같이 모든 고등평의원이 방문합니다.</p>
+</section>
+</main>
+
+<script>
+/* Google Apps Script 연결부 (v5 JSON 직렬화 대응) */
+(function(){
+  var cache = null;
+  function load(){
+    if (!cache){
+      cache = new Promise(function(resolve, reject){
+        google.script.run
+          .withSuccessHandler(function(raw){
+            try {
+              var parsed = (typeof raw === 'string') ? JSON.parse(raw) : raw;
+              resolve(parsed);
+            } catch (e) {
+              reject(e);
+            }
+          })
+          .withFailureHandler(function(err){
+            console.error('데이터 로드 실패:', err);
+            reject(err);
+          })
+          .getDashboardData();
+      });
+    }
+    return cache;
+  }
+  window.getDataBindingValue = function(key){
+    return load().then(function(d){
+      if (d && d.errors && d.errors.length) console.warn('데이터 계산 경고:', d.errors);
+      return JSON.stringify(d ? d[key] : null);
+    });
+  };
+})();
+</script>
+<script>
+(function(){
+  var TYPES = [
+    {k:'회장단 방문', c:'var(--c1)', b:'b1', n:1},
+    {k:'와드 대회', c:'var(--c6)', b:'b6', n:6},
+    {k:'고등평의원 방문', c:'var(--c2)', b:'b2', n:2},
+    {k:'평의회·협의', c:'var(--c3)', b:'b3', n:3},
+    {k:'본부 방송', c:'var(--c4)', b:'b4', n:4},
+    {k:'기타 행사', c:'var(--c5)', b:'b5', n:5}
+  ];
+  var WD = ['일','월','화','수','목','금','토'];
+  var all = null, state = {month:0, types:[], q:'', ward:'', place:''};
+  var speakers = {}; // key: "와드|날짜시리얼" -> ["연사1", "연사2", "연사3"]
+  var monthInit = false;
+
+  // 계획 연도(데이터의 일자 기준)가 오늘이 속한 연도이면 해당 월을 기본으로 보여주고, 아직 도래하지 않았거나 지났으면 전체를 보여준다.
+  function defaultMonth(){
+    var y = null;
+    for (var i=0;i<all.length;i++){ var d = serialToDate(all[i].s); if (d){ y = d.getUTCFullYear(); break; } }
+    var n = new Date();
+    return (y!==null && n.getFullYear()===y) ? n.getMonth()+1 : 0;
+  }
+  var WARD_ORDER = ['강남1','강남2','송파','안산','안양','서울YSA'];
+  var $ = function(id){return document.getElementById(id);};
+
+  function serialToDate(v){
+    if (v === null || v === undefined || String(v).trim()==='') return null;
+    var s = Number(v);
+    if (!isFinite(s) || s < 61 || s >= 2958466) return null;
+    var d = new Date(Math.round((s - 25569) * 86400000));
+    return isFinite(d.getTime()) ? d : null;
+  }
+  function pad(n){return (n<10?'0':'')+n;}
+  function fmtTime(f){
+    var n = Number(f); if (f==='' || !isFinite(n)) return '';
+    var m = Math.round(n*1440); return pad(Math.floor(m/60)%24)+':'+pad(m%60);
+  }
+  function el(tag, cls, text){var e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined) e.textContent=text; return e;}
+  function typeInfo(k){for(var i=0;i<TYPES.length;i++) if(TYPES[i].k===k) return TYPES[i]; return TYPES[5];}
+
+  async function readDataset(read){
+    if (typeof window.getDataBindingValue !== 'function') return null;
+    try{
+      var raw = await read();
+      if (typeof raw !== 'string') return null;
+      var rows = JSON.parse(raw);
+      return Array.isArray(rows) && rows.every(Array.isArray) ? rows : null;
+    }catch(e){return null;}
+  }
+
+  function parse(rows){
+    if (!rows || !rows.length) return null;
+    var h = rows[0].map(function(x){return String(x).trim();});
+    var ix = function(n){return h.indexOf(n);};
+    var c = {m:ix('월'),raw:ix('일자(원문)'),s:ix('시작 날짜'),e:ix('종료 날짜'),t:ix('시각'),tx:ix('시간 구분'),ev:ix('행사명'),ty:ix('유형'),pl:ix('장소'),st:ix('일정 상태'),wd:ix('와드')};
+    for (var k in c) if (c[k] < 0) return null;
+    var out = [];
+    rows.slice(1).forEach(function(r){
+      var name = String(r[c.ev]==null?'':r[c.ev]).trim();
+      if (!name) return;
+      var month = parseInt(r[c.m],10);
+      var s = r[c.s]===''||r[c.s]==null ? null : Number(r[c.s]);
+      var e = r[c.e]===''||r[c.e]==null ? s : Number(r[c.e]);
+      var t = r[c.t]===''||r[c.t]==null ? null : Number(r[c.t]);
+      out.push({month:isFinite(month)?month:0, raw:String(r[c.raw]||''), s:isFinite(s)?s:null, e:isFinite(e)?e:null,
+        t:(t!==null&&isFinite(t))?t:null, tx:String(r[c.tx]||''), name:name, type:String(r[c.ty]||'기타 행사'),
+        place:String(r[c.pl]||''), status:String(r[c.st]||''), ward:String(r[c.wd]||'').trim(), tm:t});
+    });
+    return out;
+  }
+
+  function parseSpeakers(rows){
+    var map = {};
+    if (!rows || rows.length < 2) return map;
+    rows.slice(1).forEach(function(r){
+      var d = (r[1]===''||r[1]==null) ? null : Number(r[1]);
+      var w = String(r[2]==null?'':r[2]).trim();
+      if (d===null || !isFinite(d) || !w) return;
+      var list = [r[4], r[5], r[6]]
+        .map(function(x){ return String(x==null?'':x).trim(); })
+        .filter(function(x){ return x !== ''; });
+      if (list.length) map[w+'|'+Math.floor(d)] = list;
+    });
+    return map;
+  }
+
+  function placeKey(p){
+    p = String(p||'').replace(/\s+/g,'');
+    if (!p) return '';
+    if (/청년독신지부|YSA지부|서울YSA/i.test(p)) return '서울YSA';
+    var m = p.match(/^(.+?)(와드|지부)$/);
+    return m ? m[1] : '';
+  }
+  function matches(r, o){
+    if (o.month && r.month !== o.month) return false;
+    if (o.types.length && o.types.indexOf(r.type) < 0) return false;
+    if (o.ward && r.ward !== o.ward) return false;
+    if (o.q && r.name.toLowerCase().indexOf(o.q) < 0) return false;
+    if (state.place && !o.noPlace && placeKey(r.place) !== state.place) return false;
+    return true;
+  }
+  function todaySerial(){
+    var n = new Date();
+    return Math.floor(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())/86400000)+25569;
+  }
+  function dateLabel(r){
+    var d = serialToDate(r.s);
+    if (!d) return '미정';
+    var txt = (d.getUTCMonth()+1)+'/'+d.getUTCDate();
+    var e = serialToDate(r.e);
+    if (e && r.e !== r.s) txt += '~'+(e.getUTCMonth()===d.getUTCMonth()? '' : (e.getUTCMonth()+1)+'/')+e.getUTCDate();
+    return txt+' ('+WD[d.getUTCDay()]+(e && r.e!==r.s ? '~'+WD[e.getUTCDay()] : '')+')';
+  }
+
+  function render(){
+    var box = $('msgBox'), tb = $('tb');
+    tb.textContent='';
+    if (all === null){
+      box.hidden = false; box.textContent = '일정 데이터를 읽을 수 없습니다. 원본 일정표 시트의 머리글(「행사명」)이 지워지거나 바뀌지 않았는지 확인해 주세요.';
+      $('tbl').parentNode.hidden = true; return;
+    }
+    $('tbl').parentNode.hidden = false; box.hidden = true;
+    if (!monthInit){ monthInit = true; state.month = defaultMonth(); }
+    var mbs = document.querySelectorAll('.mbtn');
+    for (var mi=0; mi<mbs.length; mi++) mbs[mi].setAttribute('aria-pressed', String(mbs[mi].getAttribute('data-m'))===String(state.month) ? 'true':'false');
+    if ($('fMonth')) $('fMonth').value = String(state.month);
+    $('subtitle').textContent = '전체 '+all.length+'건 · 원본 일정표 시트 기준 (수정 시 자동 반영)';
+
+    var q = state.q.trim().toLowerCase();
+    var base = {month:state.month, types:state.types, q:q, ward:state.ward};
+    var rows = all.filter(function(r){return matches(r, base);});
+
+    // KPIs
+    var fixed = rows.filter(function(r){return r.s!==null;}).length;
+    $('kTotal').textContent = rows.length.toLocaleString('ko-KR');
+    $('kTotalN').textContent = '전체 '+all.length+'건 중';
+    $('kFixed').textContent = fixed.toLocaleString('ko-KR');
+    $('kTbd').textContent = (rows.length-fixed).toLocaleString('ko-KR');
+    $('kBc').textContent = rows.filter(function(r){return r.type==='본부 방송';}).length.toLocaleString('ko-KR');
+    var today = todaySerial(), next = null;
+    rows.forEach(function(r){
+      if (r.s===null) return;
+      var end = r.e===null? r.s : r.e;
+      if (end >= today && (next===null || r.s < next.s || (r.s===next.s && (r.t||9) < (next.t||9)))) next = r;
+    });
+    if (next){ $('kNext').textContent = dateLabel(next); $('kNextN').textContent = next.name; }
+    else { $('kNext').textContent = '-'; $('kNextN').textContent = '오늘 이후 확정 일정 없음'; }
+
+    // Ward matrix (type + search filters; all months; ward highlighted)
+    var wrows = all.filter(function(r){return r.ward && matches(r,{month:0,types:state.types,q:q,ward:''});});
+    var wards = WARD_ORDER.slice();
+    all.forEach(function(r){ if (r.ward && wards.indexOf(r.ward)<0) wards.push(r.ward); });
+    var wb = $('wb'); wb.textContent='';
+    wards.forEach(function(w){
+      var tr = el('tr', state.ward===w ? 'sel' : '');
+      var tdn = el('td','wn'); var wbtn = el('button','wbtn', w); wbtn.type='button';
+      wbtn.setAttribute('aria-pressed', state.ward===w?'true':'false');
+      wbtn.setAttribute('aria-label', w+' 와드 필터');
+      wbtn.addEventListener('click', function(){ state.ward = state.ward===w ? '' : w; $('fWard').value = state.ward; render(); });
+      tdn.appendChild(wbtn); tr.appendChild(tdn);
+      var mine = wrows.filter(function(r){return r.ward===w;});
+      for (var m2=1; m2<=12; m2++){
+        var td = el('td'); td.setAttribute('data-label', m2+'월'); var cell = el('div','wcell');
+        mine.filter(function(r){return r.month===m2;}).sort(function(a,b){return (a.s===null?1e9:a.s)-(b.s===null?1e9:b.s);}).forEach(function(r){
+          var ti = typeInfo(r.type); var d = serialToDate(r.s);
+          var kind = r.type==='와드 대회' ? '대회' : '방문';
+          var chip = el('span','chip '+ti.b, (d? d.getUTCDate()+'일' : '미정')+' '+kind);
+          var tt = r.t!==null ? fmtTime(r.t) : r.tx;
+          var spList = speakers[w+'|'+Math.floor(r.s)];
+          chip.title = r.name+(tt?' · '+tt:'')+(spList && spList.length ? ' · 말씀: '+spList.join(', ') : '');
+          chip.setAttribute('aria-label', m2+'월 '+(d? d.getUTCDate()+'일 ' : '일자 미정 ')+w+' '+r.type+(tt?', '+tt:''));
+          cell.appendChild(chip);
+          if (spList && spList.length){
+            spList.forEach(function(name){
+              cell.appendChild(el('span','spk', name));
+            });
+          }
+        });
+        if (!cell.childNodes.length) td.className='e';
+        td.appendChild(cell); tr.appendChild(td);
+      }
+      var nv = mine.filter(function(r){return r.type==='회장단 방문';}).length;
+      var nc = mine.filter(function(r){return r.type==='와드 대회';}).length;
+      var tds = el('td','wsum','방문 '+nv+' · 대회 '+nc); tr.appendChild(tds);
+      wb.appendChild(tr);
+    });
+    // keep ward select in sync with data
+    var fw = $('fWard'), cur = state.ward;
+    if (fw.options.length !== wards.length+1){
+      fw.textContent='';
+      var ow = document.createElement('option'); ow.value=''; ow.textContent='전체'; fw.appendChild(ow);
+      wards.forEach(function(w){var o=document.createElement('option'); o.value=w; o.textContent=w; fw.appendChild(o);});
+    }
+    fw.value = cur;
+
+    // List
+    if (!rows.length){
+      var tr0 = el('tr'); var td0 = el('td','empty','조건에 맞는 일정이 없습니다. 필터를 조정해 주세요.'); td0.colSpan=6; tr0.appendChild(td0); tb.appendChild(tr0); return;
+    }
+    rows.sort(function(a,b){
+      if (a.month!==b.month) return a.month-b.month;
+      var as = a.s===null?1e9:a.s, bs = b.s===null?1e9:b.s;
+      if (as!==bs) return as-bs;
+      var at = a.t===null?9:a.t, bt = b.t===null?9:b.t;
+      return at-bt;
+    });
+    var curM = -1;
+    rows.forEach(function(r){
+      if (r.month!==curM){
+        curM = r.month;
+        var n = rows.filter(function(x){return x.month===curM;}).length;
+        var mr = el('tr','mrow'); var mt = el('td',null,(curM? curM+'월':'월 미상')+' · '+n+'건'); mt.colSpan=6; mr.appendChild(mt); tb.appendChild(mr);
+      }
+      var tr = el('tr','r'+typeInfo(r.type).n);
+      tr.appendChild(el('td','d',dateLabel(r)));
+      tr.appendChild(el('td','t', r.t!==null ? fmtTime(r.t) : (r.tx || '-')));
+      tr.appendChild(el('td',null,r.name));
+      var tdT = el('td'); var ti = typeInfo(r.type); tdT.appendChild(el('span','badge '+ti.b, r.type)); tr.appendChild(tdT);
+      tr.appendChild(el('td',null,r.place||'-'));
+      var s = el('td'); s.appendChild(el('span','st'+(r.status==='확정'?'':' warn'), r.status||'-')); tr.appendChild(s);
+      tb.appendChild(tr);
+    });
+  }
+
+  // View switch
+  var hcHome = {parent:$('hcFilters').parentNode, next:$('hcFilters').nextSibling};
+  function setView(v){
+    var nodes = document.querySelectorAll('[data-v]');
+    for (var i=0;i<nodes.length;i++){
+      var ok = v==='all' || nodes[i].getAttribute('data-v').split(' ').indexOf(v)>=0;
+      nodes[i].classList.toggle('off', !ok);
+    }
+    // 고등평의원 일정 화면에서는 이 화면의 필터를 상단(보기 버튼 바로 위)으로 올려 항상 위쪽에 필터가 보이게 한다.
+    var hf = $('hcFilters'), bar = $('vrow');
+    if (hf && bar){
+      if (v==='hc'){ if (hf.parentNode !== bar.parentNode) bar.parentNode.insertBefore(hf, bar); }
+      else if (hf.parentNode !== hcHome.parent){ hcHome.parent.insertBefore(hf, hcHome.next); }
+    }
+    var bs = document.querySelectorAll('.vbtn');
+    for (var j=0;j<bs.length;j++) bs[j].setAttribute('aria-pressed', bs[j].getAttribute('data-view')===v ? 'true':'false');
+  }
+  var vbs = document.querySelectorAll('.vbtn');
+  for (var vi=0;vi<vbs.length;vi++) vbs[vi].addEventListener('click', (function(b){return function(){ setView(b.getAttribute('data-view')); };})(vbs[vi]));
+  setView(window.matchMedia && window.matchMedia('(max-width:640px)').matches ? 'list' : 'all');
+
+  // Filters (PC: 월 버튼 바 / 모바일: 월 풀다운 메뉴)
+  var mbar = $('mbar');
+  var fMonth = $('fMonth');
+  for (var i=0;i<=12;i++){
+    (function(m){
+      var b = document.createElement('button'); b.type='button'; b.className='mbtn'; b.setAttribute('data-m', String(m));
+      b.textContent = m===0 ? '전체' : m+'월';
+      b.setAttribute('aria-label', m===0 ? '전체 월 보기' : m+'월 일정 보기');
+      b.setAttribute('aria-pressed','false');
+      b.addEventListener('click', function(){ state.month = (state.month===m && m!==0) ? 0 : m; render(); });
+      mbar.appendChild(b);
+
+      var opt = document.createElement('option'); opt.value = String(m); opt.textContent = m===0 ? '전체' : m+'월';
+      fMonth.appendChild(opt);
+    })(i);
+  }
+  fMonth.addEventListener('change', function(e){ state.month = parseInt(e.target.value, 10) || 0; render(); });
+  $('fWard').addEventListener('change', function(e){state.ward=e.target.value; render();});
+  $('fQ').addEventListener('input', function(e){state.q=e.target.value; render();});
+  $('fReset').addEventListener('click', function(){state={month:all?defaultMonth():0,types:[],q:'',ward:'',place:''}; $('fMonth').value=String(state.month); $('fWard').value=''; $('fQ').value=''; render();});
+
+  var hc = null, hs = {org:'', ward:'', role:'', q:''};
+  var wcd = null; // 원본 말씀 일정에 기입된 와드대회 날짜 [{d:serial, w:와드}]
+  function parseWcd(rows){
+    if (!rows || !rows.length) return null;
+    var out = [];
+    rows.slice(1).forEach(function(r){
+      var d = (r[0]===''||r[0]==null) ? null : Number(r[0]);
+      var w = String(r[1]==null?'':r[1]).trim();
+      if (d===null || !isFinite(d) || !w) return;
+      out.push({d:d, w:w});
+    });
+    return out;
+  }
+  function parseHc(rows){
+    if (!rows || !rows.length) return null;
+    var h = rows[0].map(function(x){return String(x).trim();});
+    var ix = function(n){return h.indexOf(n);};
+    var c = {d:ix('방문일'), w:ix('와드'), sp:ix('말씀 일정(원문)'), o:ix('조직'), r:ix('역할'), p:ix('담당 고등평의원'), t:ix('연락처')};
+    for (var k in c) if (c[k] < 0 && k !== 't') return null;
+    var out = [];
+    rows.slice(1).forEach(function(r){
+      var d = (r[c.d]===''||r[c.d]==null) ? null : Number(r[c.d]);
+      var w = String(r[c.w]==null?'':r[c.w]).trim();
+      if (d===null || !isFinite(d) || !w) return;
+      out.push({d:d, w:w, sp:String(r[c.sp]||''), o:String(r[c.o]||'').trim(), r:String(r[c.r]||'').trim(), p:String(r[c.p]||'').trim(), t:c.t>=0 ? String(r[c.t]||'').trim() : ''});
+    });
+    return out;
+  }
+  function hmatch(r){
+    if (!r.o) return false;
+    if (hs.org && r.o !== hs.org) return false;
+    if (hs.role && r.r !== hs.role) return false;
+    var q = hs.q.trim().toLowerCase();
+    if (q && (r.o+' '+r.p).toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  }
+  function fillSelect(sel, vals, allLabel){
+    if (sel.options.length === vals.length+1) return;
+    sel.textContent='';
+    var o0 = document.createElement('option'); o0.value=''; o0.textContent=allLabel; sel.appendChild(o0);
+    vals.forEach(function(v){var o=document.createElement('option'); o.value=v; o.textContent=v; sel.appendChild(o);});
+  }
+
+  var ORGC = {
+    '상호':['#fcd5d2','#e8938d'],'선교':['#fde0c2','#f0a95e'],'활동':['#fff1b5','#e0c23a'],'주일':['#e4f2b8','#a9c94a'],
+    '자립':['#cdeed0','#6dc279'],'독신':['#c8efe6','#5ec2ab'],'청남':['#c9ecf8','#5fb8de'],'장로':['#cddcf7','#7a9fe0'],
+    '성전':['#dcd5f6','#9c8ae0'],'시설':['#ecd2f1','#c68ad4'],'청녀':['#fbd2e4','#e283ad'],'초등':['#eadcc9','#bfa07a']
+  };
+  function orgColor(o){ return ORGC[o] || ['#e9edf2','#8493a3']; }
+  function tint(hex, k){ var n = parseInt(hex.slice(1),16), r=(n>>16)&255, g=(n>>8)&255, b=n&255;
+    function m(c){ return Math.round(c*k + 255*(1-k)); }
+    return 'rgb('+m(r)+','+m(g)+','+m(b)+')'; }
+
+  function renderHc(){
+    var msg = $('hMsg'), wrap = $('hWrap');
+    if (hc === null){
+      msg.hidden = false; wrap.hidden = true;
+      msg.textContent = '고등평의원 일정 데이터를 읽을 수 없습니다. 원본 일정표 시트의 「고등평의원 말씀 일정」·「고등평의원 방문 계획」 제목 줄을 확인해 주세요.';
+      return;
+    }
+    msg.hidden = true; wrap.hidden = false;
+    var wards=[], orgs=[], dates=[];
+    hc.forEach(function(r){
+      if (wards.indexOf(r.w)<0) wards.push(r.w);
+      if (r.o && orgs.indexOf(r.o)<0) orgs.push(r.o);
+      if (r.o && (r.r==='말씀' || r.sp==='연차 대회') && dates.indexOf(r.d)<0) dates.push(r.d);
+    });
+    // 와드 대회 날짜는 원본 일정표(유형: 와드 대회)의 날짜를 기준으로 칠한다. 방문일 행이 없으면 날짜 행을 추가한다.
+    var wcExtra = {};
+    if (wcd !== null) {
+      wcd.forEach(function(r){
+        if (wards.indexOf(r.w)<0) return;
+        wcExtra[r.w+'|'+r.d] = true;
+        if (dates.indexOf(r.d)<0) dates.push(r.d);
+      });
+    } else {
+      (all || []).forEach(function(r){
+        if (r.type==='와드 대회' && r.ward && r.s!==null && wards.indexOf(r.ward)>=0) {
+          wcExtra[r.ward+'|'+r.s] = true;
+          if (dates.indexOf(r.s)<0) dates.push(r.s);
+        }
+      });
+    }
+    dates.sort(function(a,b){return a-b;});
+    fillSelect($('hOrg'), orgs, '전체'); $('hOrg').value = hs.org;
+    fillSelect($('hWard'), wards, '전체'); $('hWard').value = hs.ward;
+    $('hRole').value = hs.role;
+
+    // Summary by organization (ward filter only)
+    var sb = $('hsb'); sb.textContent='';
+    var pool = hc.filter(function(r){return r.o && (!hs.ward || r.w===hs.ward);});
+    var tS=0, tU=0;
+    orgs.forEach(function(o){
+      var mine = pool.filter(function(r){return r.o===o;});
+      var ns = mine.filter(function(r){return r.r==='말씀';}).length, nu = mine.length-ns;
+      var who = '', ph = ''; mine.concat(hc.filter(function(r){return r.o===o;})).some(function(r){ if(r.p){who=r.p; ph=r.t; return true;} return false; });
+      tS+=ns; tU+=nu;
+      var tr = el('tr', hs.org===o ? 'sel' : '');
+      var td0 = el('td'); var b = el('button','obtn',o); b.type='button';
+      var oc = orgColor(o); b.style.background = oc[0]; b.style.borderColor = oc[1];
+      b.setAttribute('aria-pressed', hs.org===o?'true':'false');
+      b.setAttribute('aria-label', o+' 조직 필터 (말씀 '+ns+'회, 지원 방문 '+nu+'회)');
+      b.addEventListener('click', function(){ hs.org = hs.org===o ? '' : o; renderHc(); });
+      td0.appendChild(b); tr.appendChild(td0);
+      var tdw = el('td');
+      if (who){
+        var wb = el('div','who'); wb.style.borderLeftColor = oc[1]; wb.appendChild(el('span','nm',who)); wb.appendChild(el('span','ph',ph || '-')); tdw.appendChild(wb);
+      } else tdw.textContent='-';
+      tr.appendChild(tdw);
+      tr.appendChild(el('td','n',String(ns)));
+      tr.appendChild(el('td','n',String(nu)));
+      sb.appendChild(tr);
+    });
+    var trT = el('tr'); var tdT = el('td',null,'합계'); tdT.style.fontWeight='700'; trT.appendChild(tdT); trT.appendChild(el('td',null,''));
+    var a1 = el('td','n',String(tS)); a1.style.fontWeight='700'; var a2 = el('td','n',String(tU)); a2.style.fontWeight='700';
+    trT.appendChild(a1); trT.appendChild(a2); sb.appendChild(trT);
+
+    // Matrix
+    var vw = hs.ward ? [hs.ward] : wards;
+    var hh = $('hmh'); hh.textContent='';
+    var thm = el('th',null,'월'); thm.scope='col'; hh.appendChild(thm);
+    var th0 = el('th',null,'방문일'); th0.scope='col'; hh.appendChild(th0);
+    vw.forEach(function(w){var th=el('th',null,w); th.scope='col'; hh.appendChild(th);});
+    var mb = $('hmb'); mb.textContent='';
+    var total = 0;
+    var onlyRole = hs.role==='말씀' && !hs.org && !hs.q.trim();
+    function monthOf(d){ var x = serialToDate(d); return x ? x.getUTCMonth()+1 : 0; }
+    var months = [];
+    dates.forEach(function(d){ var k = monthOf(d); if (months.indexOf(k)<0) months.push(k); });
+    hc.forEach(function(r){ if (r.o && r.r!=='말씀'){ var k = monthOf(r.d); if (months.indexOf(k)<0) months.push(k); } });
+    months.sort(function(a,b){return a-b;});
+    function makeChip(r){
+      var sp = r.r==='말씀';
+      var chip = el('div','hc '+(sp?'sp':'su'));
+      var cc = orgColor(r.o);
+      if (sp) { chip.style.background = cc[0]; chip.style.borderColor = cc[1]; }
+      else { chip.style.background = '#fff'; chip.style.borderColor = '#9aa5b1'; }
+      chip.appendChild(el('span','l1', r.o + (r.p ? ' ' + r.p : '')));
+      chip.title = r.o+(r.p?' · '+r.p:'')+' · '+(sp?'말씀':'지원 방문 (날짜 지정 없음)');
+      return chip;
+    }
+    months.forEach(function(mk){
+      var md = dates.filter(function(d){ return monthOf(d)===mk; });
+      var nrows = md.length + 1;
+      var firstRow = true;
+      function monthCell(tr){
+        var tdm = el('td','mo', mk ? mk+'월' : '-'); tdm.rowSpan = nrows; tdm.scope = 'rowgroup'; tr.appendChild(tdm);
+      }
+      md.forEach(function(d){
+        var dd = serialToDate(d);
+        var tr = el('tr', firstRow ? 'ms' : '');
+        if (firstRow) { monthCell(tr); firstRow = false; }
+        var tdd = el('td','dn', dd ? dd.getUTCDate()+'일 ('+WD[dd.getUTCDay()]+')' : '-');
+        if (hc.some(function(r){return r.d===d && r.sp==='연차 대회';})) tdd.appendChild(el('span','tag','연차 대회'));
+        tr.appendChild(tdd);
+        vw.forEach(function(w){
+          var td = el('td'); td.setAttribute('data-label', w);
+          if (wcExtra[w+'|'+d]) {
+            td.className = 'wc'; td.title = w+' 와드 대회'; td.appendChild(el('span','wtag','와드대회'));
+            var ac = el('div','hc allhc','고등평의원 전원 방문'); ac.title = w+' 와드 대회: 모든 고등평의원 방문'; td.appendChild(ac);
+          }
+          var cell = hc.filter(function(r){return r.d===d && r.w===w && r.r==='말씀' && hmatch(r);});
+          if (!cell.length && !td.className) { td.appendChild(el('span','dim', onlyRole ? '말씀 없음' : '-')); td.className='e'; }
+          cell.forEach(function(r){ total++; td.appendChild(makeChip(r)); });
+          tr.appendChild(td);
+        });
+        mb.appendChild(tr);
+      });
+      // 말씀 없이 방문만 하는 담당은 날짜 없이 월별 '지원 방문' 행에 모아 표시한다.
+      var trs = el('tr', 'sup' + (firstRow ? ' ms' : ''));
+      if (firstRow) { monthCell(trs); firstRow = false; }
+      var tds = el('td','dn'); tds.appendChild(document.createTextNode('지원 방문')); tds.appendChild(el('span','tag2','날짜 지정 없음'));
+      trs.appendChild(tds);
+      vw.forEach(function(w){
+        var td = el('td'); td.setAttribute('data-label', w);
+        var cell = hc.filter(function(r){return r.o && r.r!=='말씀' && monthOf(r.d)===mk && r.w===w && hmatch(r);});
+        if (!cell.length) { td.appendChild(el('span','dim','-')); td.className='e'; }
+        cell.forEach(function(r){ total++; td.appendChild(makeChip(r)); });
+        trs.appendChild(td);
+      });
+      mb.appendChild(trs);
+    });
+    if (!dates.length || (total===0 && (hs.org||hs.q.trim()))){
+      var tre = el('tr'); var tde = el('td','empty','조건에 맞는 고등평의원 일정이 없습니다. 필터를 조정해 주세요.'); tde.colSpan = vw.length+2; tre.appendChild(tde); mb.appendChild(tre);
+    }
+  }
+
+  $('hOrg').addEventListener('change', function(e){hs.org=e.target.value; renderHc();});
+  $('hWard').addEventListener('change', function(e){hs.ward=e.target.value; renderHc();});
+  $('hRole').addEventListener('change', function(e){hs.role=e.target.value; renderHc();});
+  $('hQ').addEventListener('input', function(e){hs.q=e.target.value; renderHc();});
+    $('hReset').addEventListener('click', function(){hs={org:'',ward:'',role:'',q:''}; $('hQ').value=''; renderHc();});
+
+  async function refreshWcd(){
+    var rows = await readDataset(function(){return window.getDataBindingValue('wcd');});
+    wcd = parseWcd(rows);
+    if (hc !== null) renderHc();
+  }
+  async function refreshHc(){
+    var rowsW = await readDataset(function(){return window.getDataBindingValue('wcd');});
+    wcd = parseWcd(rowsW);
+    var rows = await readDataset(function(){return window.getDataBindingValue('hc');});
+    hc = parseHc(rows);
+    renderHc();
+  }
+  function renderMeta(rows){
+    var box = $('meta'), u = $('metaUpd'), rv = $('metaRev');
+    u.textContent=''; rv.textContent=''; u.hidden=true; rv.hidden=true;
+    var cells = [];
+    if (rows) rows.forEach(function(r){ r.forEach(function(c){ var t=String(c==null?'':c).trim(); if (t) cells.push(t); }); });
+    if (!cells.length){ box.hidden = true; return; }
+    var rev = '', upd = '';
+    cells.forEach(function(t){
+      var n = Number(t);
+      if (/rev/i.test(t)){ if(!rev) rev = t.replace(/^\(|\)$/g,'').trim(); }
+      else if (t !== '' && isFinite(n)){
+        // numeric cells keep their custom number format in Excel, so rebuild the display text
+        if (n >= 20000){
+          var d = serialToDate(n);
+          if (d && !upd) upd = d.getUTCFullYear()+'.'+pad(d.getUTCMonth()+1)+'.'+pad(d.getUTCDate())+'. 업데이트 기준';
+        } else if (!rev){
+          rev = 'Rev.'+pad(Math.round(n));
+        }
+      }
+      else if (!upd) upd = t;
+    });
+    if (upd){ u.textContent = upd; u.hidden = false; }
+    if (rev){ rv.textContent = rev; rv.hidden = false; }
+    box.hidden = !(upd || rev);
+  }
+  async function refreshMeta(){
+    var rows = await readDataset(function(){return window.getDataBindingValue('meta');});
+    renderMeta(rows);
+  }
+  async function refresh(){
+    await refreshMeta();
+    var rows = await readDataset(function(){return window.getDataBindingValue('schedule');});
+    all = parse(rows);
+    var spRows = await readDataset(function(){return window.getDataBindingValue('speakers');});
+    speakers = parseSpeakers(spRows);
+    render();
+    await refreshHc();
+  }
+  window.addEventListener('dataBindingKeyChanged', function(event){
+    if (!event || !event.detail) return;
+    if (event.detail.key === 'schedule') refresh();
+    else if (event.detail.key === 'hc') refreshHc();
+    else if (event.detail.key === 'meta') refreshMeta();
+    else if (event.detail.key === 'wcd') refreshWcd();
+  });
+  refresh();
+})();
+</script>
+</body>
+</html>
